@@ -20,6 +20,9 @@ bool PIDClimate::set_deadband_thresholds(float threshold_low, float threshold_hi
 }
 
 void PIDClimate::setup() {
+  this->controller_.output_min_ = this->supports_cool_() ? -1.0f : 0.0f;
+  this->controller_.output_max_ = this->supports_heat_() ? 1.0f : 0.0f;
+
   this->temperature_sensor_->add_on_state_callback([this](float state) {
     // only publish if state/current temperature has changed in two digits of precision
     this->do_publish_ = roundf(state * 100) != roundf(this->current_temperature * 100);
@@ -170,8 +173,9 @@ void PIDClimate::dump_config() {
   LOG_CLIMATE("", "PID Climate", this);
   ESP_LOGCONFIG(TAG,
                 "  Control Parameters:\n"
-                "    kp: %.5f, ki: %.5f, kd: %.5f, output samples: %d",
-                controller_.kp_, controller_.ki_, controller_.kd_, controller_.output_samples_);
+                "    kp: %.5f, ki: %.5f, kd: %.5f, output samples: %d, anti-windup: %s",
+                controller_.kp_, controller_.ki_, controller_.kd_, controller_.output_samples_,
+                YESNO(controller_.anti_windup_));
 
   if (controller_.threshold_low_ == 0 && controller_.threshold_high_ == 0) {
     ESP_LOGCONFIG(TAG, "  Deadband disabled.");

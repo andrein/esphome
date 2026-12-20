@@ -14,8 +14,8 @@ float PIDController::update(float setpoint, float process_value) {
   error_ = setpoint - process_value;
 
   calculate_proportional_term_();
-  calculate_integral_term_();
   calculate_derivative_term_(setpoint);
+  calculate_integral_term_();
 
   // u(t) := p(t) + i(t) + d(t)
   float output = proportional_term_ + integral_term_ + derivative_term_;
@@ -51,6 +51,12 @@ void PIDController::calculate_proportional_term_() {
 void PIDController::calculate_integral_term_() {
   // i(t) := K_i * \int_{0}^{t} e(t) dt
   float new_integral = error_ * dt_ * ki_;
+
+  if (anti_windup_) {
+    float output = proportional_term_ + accumulated_integral_ + derivative_term_;
+    if ((output >= output_max_ && new_integral > 0) || (output <= output_min_ && new_integral < 0))
+      new_integral = 0;
+  }
 
   if (in_deadband()) {
     // shallow the integral when in the deadband

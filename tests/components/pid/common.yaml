@@ -86,6 +86,7 @@ climate:
       ki: 0.0
       kd: 0.0
       max_integral: 0.0
+      anti_windup: true
       output_averaging_samples: 1
       derivative_averaging_samples: 1
     deadband_parameters:

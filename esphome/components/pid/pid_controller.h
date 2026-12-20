@@ -40,6 +40,11 @@ struct PIDController {
   float min_integral_ = NAN;
   float max_integral_ = NAN;
 
+  /// Stop integrating while the output is saturated in the direction the error pushes it.
+  bool anti_windup_ = false;
+  float output_min_ = -1.0f;
+  float output_max_ = 1.0f;
+
   // Store computed values in struct so that values can be monitored through sensors
   float error_;
   float dt_;

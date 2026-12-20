@@ -39,6 +39,7 @@ CONF_POSITIVE_OUTPUT = "positive_output"
 CONF_NEGATIVE_OUTPUT = "negative_output"
 CONF_MIN_INTEGRAL = "min_integral"
 CONF_MAX_INTEGRAL = "max_integral"
+CONF_ANTI_WINDUP = "anti_windup"
 CONF_OUTPUT_AVERAGING_SAMPLES = "output_averaging_samples"
 CONF_DERIVATIVE_AVERAGING_SAMPLES = "derivative_averaging_samples"
 
@@ -159,6 +160,7 @@ CONFIG_SCHEMA = cv.All(
                     cv.Optional(CONF_STARTING_INTEGRAL_TERM, default=0.0): cv.float_,
                     cv.Optional(CONF_MIN_INTEGRAL, default=-1): cv.float_,
                     cv.Optional(CONF_MAX_INTEGRAL, default=1): cv.float_,
+                    cv.Optional(CONF_ANTI_WINDUP, default=False): cv.boolean,
                     cv.Optional(
                         CONF_DERIVATIVE_AVERAGING_SAMPLES, default=1
                     ): cv.positive_not_null_int,
@@ -196,6 +198,8 @@ async def to_code(config: ConfigType) -> None:
         cg.add(var.set_min_integral(params[CONF_MIN_INTEGRAL]))
     if CONF_MAX_INTEGRAL in params:
         cg.add(var.set_max_integral(params[CONF_MAX_INTEGRAL]))
+    if params[CONF_ANTI_WINDUP]:
+        cg.add(var.set_anti_windup(True))
 
     deadband_output_samples = 1
     if CONF_DEADBAND_PARAMETERS in config:

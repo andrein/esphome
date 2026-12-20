@@ -44,6 +44,7 @@ class PIDClimate final : public climate::Climate, public Component {
   void set_kd(float kd) { controller_.kd_ = kd; }
   void set_min_integral(float min_integral) { controller_.min_integral_ = min_integral; }
   void set_max_integral(float max_integral) { controller_.max_integral_ = max_integral; }
+  void set_anti_windup(bool anti_windup) { controller_.anti_windup_ = anti_windup; }
   bool set_deadband_thresholds(float threshold_low, float threshold_high);
   void set_output_samples(int in) { controller_.output_samples_ = in; }
   void set_derivative_samples(int in) {
@@ -72,6 +73,7 @@ class PIDClimate final : public climate::Climate, public Component {
   float get_kd() { return controller_.kd_; }
   float get_min_integral() { return controller_.min_integral_; }
   float get_max_integral() { return controller_.max_integral_; }
+  bool get_anti_windup() { return controller_.anti_windup_; }
   float get_proportional_term() const { return controller_.proportional_term_; }
   float get_integral_term() const { return controller_.integral_term_; }
   float get_derivative_term() const { return controller_.derivative_term_; }
